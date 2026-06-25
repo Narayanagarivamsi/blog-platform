@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Edit Post</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:Poppins,sans-serif;
+    background:linear-gradient(135deg,#667eea,#764ba2,#8b5cf6);
+    padding:40px;
+}
+
+.card{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:40px;
+    border-radius:20px;
+}
+
+input, textarea{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:1px solid #ddd;
+    border-radius:10px;
+}
+
+textarea{
+    height:250px;
+}
+
+button{
+    background:#6d28d9;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Edit Post</h1>
+
+    <input type="text" id="title">
+
+    <textarea id="content"></textarea>
+
+    <button onclick="updatePost()">
+        Update Post
+    </button>
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+async function loadPost(){
+
+    const response =
+    await fetch(`http://localhost:5000/api/posts/${id}`);
+
+    const post = await response.json();
+
+    document.getElementById("title").value =
+    post.title;
+
+    document.getElementById("content").value =
+    post.content;
+}
+
+async function updatePost(){
+
+    const title =
+    document.getElementById("title").value;
+
+    const content =
+    document.getElementById("content").value;
+
+    const response =
+    await fetch(
+        `http://localhost:5000/api/posts/${id}`,
+        {
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                title,
+                content
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    alert(data.message);
+
+    window.location.href="/dashboard.html";
+}
+
+loadPost();
+
+</script>
+
+</body>
+</html>

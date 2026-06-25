@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Post - BlogHub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2,#8b5cf6);
+}
+
+.navbar{
+    background:white;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(0,0,0,.1);
+}
+
+.logo{
+    font-size:28px;
+    font-weight:700;
+    color:#6d28d9;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#333;
+    margin-left:20px;
+    font-weight:500;
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:40px auto;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:40px;
+    box-shadow:0 15px 40px rgba(0,0,0,.15);
+}
+
+h1{
+    color:#6d28d9;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#666;
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+input,
+textarea{
+    width:100%;
+    padding:15px;
+    border:2px solid #ddd;
+    border-radius:12px;
+    margin-bottom:20px;
+    font-size:16px;
+}
+
+textarea{
+    height:250px;
+    resize:none;
+}
+
+input:focus,
+textarea:focus{
+    outline:none;
+    border-color:#6d28d9;
+}
+
+button{
+    background:#6d28d9;
+    color:white;
+    border:none;
+    padding:15px 35px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">BlogHub</div>
+
+    <div class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html">Home</a>
+        <a href="login.html">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🚀 Create New Blog Post</h1>
+
+        <p class="subtitle">
+            Write and publish your blog article.
+        </p>
+
+        <form id="postForm">
+
+            <label>Post Title</label>
+
+            <input
+                type="text"
+                id="title"
+                placeholder="Enter blog title..."
+                required
+            >
+
+            <label>Post Content</label>
+
+            <textarea
+                id="content"
+                placeholder="Write your content here..."
+                required
+            ></textarea>
+
+            <button type="submit">
+                Publish Post
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="js/create-post.js"></script>
+
+</body>
+</html>

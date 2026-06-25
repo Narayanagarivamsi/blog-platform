@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Post - BlogHub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2,#8b5cf6);
+    padding:40px;
+}
+
+.card{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.15);
+}
+
+h1{
+    color:#6d28d9;
+    margin-bottom:20px;
+}
+
+#content{
+    color:#444;
+    line-height:1.8;
+    margin-bottom:40px;
+}
+
+.comments-title{
+    color:#6d28d9;
+    margin-bottom:20px;
+}
+
+.comment-box{
+    background:#f8f7ff;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.comment-box p{
+    color:#333;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    padding:15px;
+    border:2px solid #ddd;
+    border-radius:12px;
+    resize:none;
+    margin-top:15px;
+    outline:none;
+}
+
+textarea:focus{
+    border-color:#6d28d9;
+}
+
+button{
+    margin-top:15px;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);
+    color:white;
+    border:none;
+    padding:14px 30px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.back-btn{
+    display:inline-block;
+    margin-bottom:25px;
+    color:#6d28d9;
+    text-decoration:none;
+    font-weight:600;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+
+    <a href="/dashboard.html" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h1 id="title">Loading...</h1>
+
+    <p id="content"></p>
+
+    <h2 class="comments-title">
+        💬 Comments
+    </h2>
+
+    <div id="commentsContainer">
+
+    </div>
+
+    <textarea
+        id="commentText"
+        placeholder="Write your comment..."
+    ></textarea>
+
+    <button onclick="addComment()">
+        Add Comment
+    </button>
+
+</div>
+
+<script>
+
+const params =
+new URLSearchParams(window.location.search);
+
+const id = params.get("id");
+
+async function loadPost(){
+
+    const response =
+    await fetch(
+        `http://localhost:5000/api/posts/${id}`
+    );
+
+    const post =
+    await response.json();
+
+    document.getElementById("title").innerText =
+    post.title;
+
+    document.getElementById("content").innerText =
+    post.content;
+}
+
+async function loadComments(){
+
+    const response =
+    await fetch(
+        `http://localhost:5000/api/comments/${id}`
+    );
+
+    const comments =
+    await response.json();
+
+    const container =
+    document.getElementById("commentsContainer");
+
+    container.innerHTML = "";
+
+    if(comments.length === 0){
+
+        container.innerHTML =
+        "<p>No comments yet.</p>";
+
+        return;
+    }
+
+    comments.forEach(comment => {
+
+        container.innerHTML += `
+            <div class="comment-box">
+                <p>${comment.comment}</p>
+            </div>
+        `;
+    });
+}
+
+async function addComment(){
+
+    const comment =
+    document.getElementById("commentText").value;
+
+    if(comment.trim() === ""){
+
+        alert("Enter a comment");
+
+        return;
+    }
+
+    const response =
+    await fetch(
+        "http://localhost:5000/api/comments",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                post_id:id,
+                comment:comment
+            })
+        }
+    );
+
+    const data =
+    await response.json();
+
+    alert(data.message);
+
+    document.getElementById(
+        "commentText"
+    ).value = "";
+
+    loadComments();
+}
+
+loadPost();
+loadComments();
+
+</script>
+
+</body>
+</html>

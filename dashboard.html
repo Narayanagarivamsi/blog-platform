@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BlogHub Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2,#8b5cf6);
+}
+
+.navbar{
+    background:rgba(255,255,255,.95);
+    padding:20px 50px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(0,0,0,.1);
+}
+
+.logo{
+    font-size:32px;
+    font-weight:700;
+    color:#6d28d9;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#333;
+    margin-left:25px;
+    font-weight:600;
+}
+
+.nav-links a:hover{
+    color:#6d28d9;
+}
+
+.container{
+    width:90%;
+    margin:40px auto;
+}
+
+.hero{
+    background:white;
+    border-radius:25px;
+    padding:50px;
+    text-align:center;
+    margin-bottom:30px;
+    box-shadow:0 15px 40px rgba(0,0,0,.15);
+}
+
+.hero h1{
+    color:#6d28d9;
+    font-size:48px;
+}
+
+.hero p{
+    color:#666;
+    margin-top:10px;
+}
+
+.btn{
+    display:inline-block;
+    margin-top:25px;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);
+    color:white;
+    padding:15px 35px;
+    border-radius:15px;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.section-title{
+    color:white;
+    margin-bottom:20px;
+}
+
+.posts{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.card h3{
+    color:#6d28d9;
+    margin-bottom:10px;
+}
+
+.card p{
+    color:#555;
+    line-height:1.6;
+}
+
+.actions{
+    margin-top:15px;
+}
+
+.read-btn,
+.edit-btn,
+.delete-btn{
+    text-decoration:none;
+    padding:10px 15px;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:600;
+    margin-right:8px;
+}
+
+.read-btn{
+    background:#6d28d9;
+    color:white;
+}
+
+.edit-btn{
+    background:#10b981;
+    color:white;
+}
+
+.delete-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+.no-posts{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">BlogHub</div>
+
+    <div class="nav-links">
+        <a href="/index.html">Home</a>
+        <a href="/create-post.html">Create Post</a>
+        <a href="/login.html">Logout</a>
+    </div>
+
+</nav>
+
+<div class="container">
+
+    <div class="hero">
+        <h1>🚀 Welcome to BlogHub</h1>
+        <p>Create, publish and manage your blog posts easily.</p>
+
+        <a href="/create-post.html" class="btn">
+            + Create New Blog Post
+        </a>
+    </div>
+
+    <h2 class="section-title">Recent Posts</h2>
+
+    <div class="posts" id="postsContainer"></div>
+
+</div>
+
+<script>
+
+async function loadPosts(){
+
+    try{
+
+        const response =
+        await fetch("http://localhost:5000/api/posts");
+
+        const posts =
+        await response.json();
+
+        const container =
+        document.getElementById("postsContainer");
+
+        container.innerHTML="";
+
+        if(posts.length===0){
+
+            container.innerHTML=`
+            <div class="no-posts">
+                <h3>No Posts Found</h3>
+                <p>Create your first blog post.</p>
+            </div>
+            `;
+
+            return;
+        }
+
+        posts.forEach(post=>{
+
+            container.innerHTML+=`
+
+            <div class="card">
+
+                <h3>${post.title}</h3>
+
+                <p>
+                ${post.content.substring(0,150)}...
+                </p>
+
+                <div class="actions">
+
+                    <a href="post.html?id=${post.id}"
+                    class="read-btn">
+                    Read More
+                    </a>
+
+                    <a href="edit-post.html?id=${post.id}"
+                    class="edit-btn">
+                    Edit
+                    </a>
+
+                    <button
+                    class="delete-btn"
+                    onclick="deletePost(${post.id})">
+                    Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+            `;
+        });
+
+    }
+    catch(error){
+
+        console.log(error);
+
+        alert("Failed To Load Posts");
+    }
+}
+
+async function deletePost(id){
+
+    const confirmDelete =
+    confirm("Delete this post?");
+
+    if(!confirmDelete) return;
+
+    try{
+
+        const response =
+        await fetch(
+        `http://localhost:5000/api/posts/${id}`,
+        {
+            method:"DELETE"
+        });
+
+        const data =
+        await response.json();
+
+        alert(data.message);
+
+        loadPosts();
+
+    }
+    catch(error){
+
+        alert("Delete Failed");
+    }
+}
+
+loadPosts();
+
+</script>
+
+</body>
+</html>
